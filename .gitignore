@@ -1,0 +1,17 @@
+.gradle/
+.kotlin/
+build/
+.idea/
+*.iml
+local.properties
+
+# Signing keys and service files
+keystore/
+keystore.properties
+*.jks
+*.keystore
+*.pem
+google-services.json
+
+Thumbs.db
+.DS_Store

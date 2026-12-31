@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window background matches the app's default palette for the system mode so launch and
+         any unpainted frame already show the app background; MainActivity then keeps it on the
+         chosen palette's background. -->
+    <style name="Theme.Track" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/track_window_background</item>
+    </style>
+</resources>

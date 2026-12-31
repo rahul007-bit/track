@@ -1,0 +1,44 @@
+{
+  "blacklist_regex": "(?i).*\\b(otp|password|verification code)\\b.*",
+  "min_app_version": 1,
+  "version": "1",
+  "mail_senders": [],
+  "rules": [
+    {
+      "full_name": "Sample Bank",
+      "name": "Sample Bank",
+      "sender_UID": "1",
+      "senders": ["SMPLBK"],
+      "patterns": [
+        {
+          "regex": "(?i)You paid Rs ([\\d,]+(?:\\.\\d{1,2})?) to (.+?) from account x(\\d{4}) on (\\d{2}-\\d{2}-\\d{4})",
+          "account_type": "bank",
+          "pattern_UID": "1",
+          "sort_UID": "1",
+          "sms_type": "transaction",
+          "data_fields": {
+            "transaction_type": "upi",
+            "amount": { "group_id": 1 },
+            "pos": { "group_id": 2 },
+            "pan": { "group_id": 3 },
+            "date": { "group_id": 4, "formats": [{ "use_sms_time": false, "format": "dd-MM-yyyy" }] }
+          }
+        },
+        {
+          "regex": "(?i)You received Rs ([\\d,]+(?:\\.\\d{1,2})?) from (.+?) in account x(\\d{4}) on (\\d{2}-\\d{2}-\\d{4})",
+          "account_type": "bank",
+          "pattern_UID": "2",
+          "sort_UID": "2",
+          "sms_type": "transaction",
+          "data_fields": {
+            "transaction_type": "upi_credit",
+            "amount": { "group_id": 1 },
+            "pos": { "group_id": 2 },
+            "pan": { "group_id": 3 },
+            "date": { "group_id": 4, "formats": [{ "use_sms_time": false, "format": "dd-MM-yyyy" }] }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="icon_gullak_background">#EBD8B7</color>
+    <color name="icon_hindi_ta_background">#14352E</color>
+    <color name="icon_tally_background">#1E2A44</color>
+    <color name="icon_letter_background">#123F33</color>
+    <color name="icon_account_book_background">#8A1C28</color>
+    <color name="icon_banknote_background">#12352E</color>
+    <color name="icon_ledger_background">#FBFCF4</color>
+    <color name="icon_elephant_background">#E8563F</color>
+    <color name="icon_parrot_background">#F7D25C</color>
+    <color name="icon_owl_background">#27235E</color>
+    <color name="icon_mouse_background">#F2A93B</color>
+    <color name="icon_chai_background">#BFE3CF</color>
+    <color name="icon_coin_background">#D8432F</color>
+    <color name="icon_bird_background">#F6B73C</color>
+    <color name="icon_ticket_background">#1E2A56</color>
+</resources>

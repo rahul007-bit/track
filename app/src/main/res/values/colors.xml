@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Day default palette (Warm paper); values-night overrides with Cozy dark. -->
+    <color name="track_window_background">#FFF7F6F3</color>
+</resources>

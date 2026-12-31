@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="shared_sms" path="shared-sms/" />
+    <!-- Verified update APK handed to the system installer from cache/ota/. -->
+    <cache-path name="ota" path="ota/" />
+</paths>

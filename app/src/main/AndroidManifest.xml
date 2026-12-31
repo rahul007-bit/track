@@ -1,0 +1,409 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- SMS + notifications, plus outbound-only download of app and rules updates.
+         Nothing is uploaded: SMS and transactions never leave the phone. -->
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <uses-permission android:name="android.permission.READ_SMS" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Visible inbox scans promote ScanWorker to a dataSync foreground worker. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- OTA: HTTPS downloads of the manifest, parser rules and the release APK. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Library-injected and kept because each is used:
+         USE_BIOMETRIC + USE_FINGERPRINT = app lock (fingerprint permission only needed through API 28);
+         WAKE_LOCK, RECEIVE_BOOT_COMPLETED, ACCESS_NETWORK_STATE = WorkManager worker execution,
+         reboot rescheduling, and the OTA worker's connected-network constraint. -->
+    <uses-permission
+        android:name="android.permission.USE_FINGERPRINT"
+        android:maxSdkVersion="28"
+        tools:node="replace" />
+
+    <!-- Package visibility for the payment-notification app picker: launchable apps only. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.PICK" />
+            <data android:mimeType="vnd.android.cursor.dir/phone_v2" />
+        </intent>
+    </queries>
+
+    <!-- allowBackup stays at its default (on); only the split account and pending phone prefs files are excluded. -->
+    <application
+        android:name=".TrackApplication"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="track"
+        android:theme="@style/Theme.Track">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="track" android:host="join" />
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="track-split.rahulnixonbit.workers.dev"
+                    android:pathPrefix="/i/" />
+            </intent-filter>
+        </activity>
+
+        <!-- Share targets land in a no-UI trampoline: it forwards text to MainActivity in track's
+             own task, so sharing never piles up track entries in Recents. -->
+        <activity
+            android:name=".ShareReceiverActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="text/html" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="text/html" />
+            </intent-filter>
+        </activity>
+
+        <!-- Launcher aliases: exactly one is enabled at runtime (Settings > App icon). -->
+        <activity-alias
+            android:name=".LauncherReceipt"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_gullak"
+            android:label="track"
+            android:roundIcon="@mipmap/ic_launcher_gullak"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherHindiTa"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_hindi_ta"
+            android:label="track"
+            android:roundIcon="@mipmap/ic_launcher_hindi_ta"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherTally"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_tally"
+            android:label="track"
+            android:roundIcon="@mipmap/ic_launcher_tally"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherAccountBook"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_account_book"
+            android:label="track"
+            android:roundIcon="@mipmap/ic_launcher_account_book"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherBanknote"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_banknote"
+            android:label="track"
+            android:roundIcon="@mipmap/ic_launcher_banknote"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherLedger"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_ledger"
+            android:label="track"
+            android:roundIcon="@mipmap/ic_launcher_ledger"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherElephant"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_elephant"
+            android:label="track"
+            android:roundIcon="@mipmap/ic_launcher_elephant"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherParrot"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_parrot"
+            android:label="track"
+            android:roundIcon="@mipmap/ic_launcher_parrot"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherOwl"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_owl"
+            android:label="track"
+            android:roundIcon="@mipmap/ic_launcher_owl"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherMouse"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_mouse"
+            android:label="track"
+            android:roundIcon="@mipmap/ic_launcher_mouse"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherLetter"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_letter"
+            android:label="track"
+            android:roundIcon="@mipmap/ic_launcher_letter"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherChai"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_chai"
+            android:label="track"
+            android:roundIcon="@mipmap/ic_launcher_chai"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherCoin"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_coin"
+            android:label="track"
+            android:roundIcon="@mipmap/ic_launcher_coin"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherBird"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_bird"
+            android:label="track"
+            android:roundIcon="@mipmap/ic_launcher_bird"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherTicket"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_ticket"
+            android:label="track"
+            android:roundIcon="@mipmap/ic_launcher_ticket"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Aliases from before 0.5.2: removing one that is enabled would drop the icon from the home screen. -->
+        <activity-alias
+            android:name=".LauncherWallet"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_gullak"
+            android:label="track"
+            android:roundIcon="@mipmap/ic_launcher_gullak"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPiggy"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_gullak"
+            android:label="track"
+            android:roundIcon="@mipmap/ic_launcher_gullak"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherMagnifier"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_gullak"
+            android:label="track"
+            android:roundIcon="@mipmap/ic_launcher_gullak"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Only the system can broadcast with BROADCAST_SMS; 999 = beat OEM default receivers. -->
+        <receiver
+            android:name=".SmsBroadcastReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter android:priority="999">
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Payment notifications: opt-in, chosen apps only. No content is logged or uploaded. -->
+        <service
+            android:name=".TrackNotificationListener"
+            android:exported="true"
+            android:label="track payment notifications"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- App updates drop the notification-listener binding; ask the system to bind again. -->
+        <receiver
+            android:name=".NotificationRebindReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- ScanWorker uses setForeground for visible manual/rules scans; WorkManager merges this service. -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
+
+        <!-- Firebase initialises only after a Split sign-in; auto-init is removed below. -->
+        <service
+            android:name=".SplitPushMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <meta-data
+            android:name="delivery_metrics_exported_to_big_query_enabled"
+            android:value="false" />
+        <provider
+            android:name="com.google.firebase.provider.FirebaseInitProvider"
+            android:authorities="${applicationId}.firebaseinitprovider"
+            tools:node="remove" />
+
+        <!-- Cache-only file sharing: multi-SMS donations go out as one anonymized .txt. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+</manifest>
