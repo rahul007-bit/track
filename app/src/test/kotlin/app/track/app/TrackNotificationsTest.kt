@@ -531,10 +531,11 @@ class TrackNotificationsTest {
 
     @Test
     fun `due word covers overdue days`() {
-        assertEquals("was due 5 Dec", dueWord(-3L, LocalDate.of(2026, 12, 5)))
+        val thisYear = LocalDate.now().year
+        assertEquals("was due 5 Dec", dueWord(-3L, LocalDate.of(thisYear, 12, 5)))
         assertEquals("due today", dueWord(0L, today))
         assertEquals("due tomorrow", dueWord(1L, today.plusDays(1)))
-        assertEquals("due 20 Dec", dueWord(12L, LocalDate.of(2026, 12, 20)))
+        assertEquals("due 20 Dec", dueWord(12L, LocalDate.of(thisYear, 12, 20)))
     }
 
     @Test

@@ -17,8 +17,8 @@ android {
         applicationId = "app.track.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 35
-        versionName = "0.5.7"
+        versionCode = 36
+        versionName = "0.5.8"
 
         // OTA host. Replace with the deployed Worker URL (see cloudflare/README.md).
         buildConfigField(

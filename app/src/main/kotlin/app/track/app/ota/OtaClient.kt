@@ -1,5 +1,6 @@
 package app.track.app.ota
 
+import app.track.app.trackUserAgent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -132,7 +133,7 @@ class OtaClient(private val baseUrl: String, private val publicKeyBase64: String
         connection.readTimeout = READ_TIMEOUT_MS
         connection.useCaches = false
         connection.setRequestProperty("Cache-Control", "no-cache")
-        connection.setRequestProperty("User-Agent", "track-updater")
+        connection.setRequestProperty("User-Agent", trackUserAgent)
         val code = connection.responseCode
         if (code !in 200..299) {
             connection.disconnect()

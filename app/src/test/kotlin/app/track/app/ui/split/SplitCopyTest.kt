@@ -22,6 +22,7 @@ import kotlin.test.assertTrue
 class SplitCopyTest {
 
     private val utc = ZoneId.of("UTC")
+    private val thisYear = LocalDate.now().year
 
     private fun at(iso: String): Long = Instant.parse(iso).toEpochMilli()
 
@@ -239,7 +240,7 @@ class SplitCopyTest {
     fun expenseRowShowsPaidSentenceShareAndNet() {
         val priya = member("priya", "Priya")
         val group = snapshot(members = listOf(me, amit, priya))
-        val date = at("2026-12-19T12:00:00Z")
+        val date = at("$thisYear-12-19T12:00:00Z")
 
         val mine = expense(
             id = "e1",
@@ -332,7 +333,7 @@ class SplitCopyTest {
             id = "e1",
             title = "Dinner",
             amountPaise = 120_000L,
-            dateMs = at("2026-12-19T12:00:00Z"),
+            dateMs = at("$thisYear-12-19T12:00:00Z"),
             payers = mapOf("amit" to 120_000L),
             parts = mapOf("me" to 0L, "amit" to 0L),
         )
@@ -349,7 +350,7 @@ class SplitCopyTest {
     fun paymentRowNamesWhoPaidWhomAndShowsAmounts() {
         val priya = member("priya", "Priya")
         val group = snapshot(members = listOf(me, amit, priya))
-        val date = at("2026-11-15T12:00:00Z")
+        val date = at("$thisYear-11-15T12:00:00Z")
 
         val incoming = splitPaymentRowCopy(payment("p1", "amit", "me", 40_000L, date), group, utc)
         assertEquals("Amit paid you ₹400", incoming.title)

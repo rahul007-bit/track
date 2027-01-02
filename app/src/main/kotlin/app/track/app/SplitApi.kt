@@ -787,6 +787,7 @@ class SplitApi internal constructor(
         val headers = buildMap {
             if (token != null) put("Authorization", "Bearer $token")
             put("Accept", "application/json")
+            put("User-Agent", trackUserAgent)
         }
         val response = try {
             http.execute(method, baseUrl + path, headers, body?.toString())

@@ -1054,8 +1054,8 @@ fun formatShortMonthLabel(month: YearMonth): String = month.format(shortMonthFmt
 fun formatCardCycleRange(window: CardCycleWindow): String =
     "${window.startDate.format(sameYearDateFmt)} – ${window.closeDate.format(sameYearDateFmt)}"
 
-fun formatShortDayMonth(date: LocalDate): String =
-    date.format(if (date.year == LocalDate.now().year) sameYearDateFmt else otherYearDateFmt)
+fun formatShortDayMonth(date: LocalDate, today: LocalDate = LocalDate.now()): String =
+    date.format(if (date.year == today.year) sameYearDateFmt else otherYearDateFmt)
 
 fun formatCycleSmsGapNote(
     paidPaise: Paise,

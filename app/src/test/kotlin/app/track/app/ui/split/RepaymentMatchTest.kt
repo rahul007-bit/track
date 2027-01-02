@@ -33,7 +33,7 @@ import kotlin.test.assertTrue
 class RepaymentMatchTest {
 
     private val utc = ZoneOffset.UTC
-    private val baseMs = Instant.parse("2026-12-28T12:00:00Z").toEpochMilli()
+    private val baseMs = Instant.parse("${java.time.LocalDate.now().year}-12-28T12:00:00Z").toEpochMilli()
     private val dayMs = 24L * 60L * 60L * 1000L
 
     private fun member(id: String, name: String, isMe: Boolean = false, groupId: String = "g1") =

@@ -5,6 +5,7 @@ import app.track.app.SplitGroupSnapshot
 import app.track.app.SplitMemberEntity
 import app.track.core.split.Transfer
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,7 +16,7 @@ import kotlin.test.assertTrue
 class SplitActionModelTest {
 
     private val utc = ZoneOffset.UTC
-    private val dateMs = Instant.parse("2026-12-19T12:00:00Z").toEpochMilli()
+    private val dateMs = Instant.parse("${LocalDate.now().year}-12-19T12:00:00Z").toEpochMilli()
 
     private fun member(id: String, name: String, isMe: Boolean = false, groupId: String = "g") = SplitMemberEntity(
         id = id,

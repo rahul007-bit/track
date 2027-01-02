@@ -544,7 +544,7 @@ internal fun billAlertStatusLine(
         return "Paid · bill from ${formatDisplayTimestamp(dateMs = billDateMs, smsTimeMs = 0L, nowMs = nowMs, zone = zone)}"
     }
     val status = if (alert.kind == ReviewGuessKind.UPCOMING) "Upcoming" else "Bill due"
-    return "$status · ${formatBillAlertTimestamp(alert, zone)}"
+    return "$status · ${formatBillAlertTimestamp(alert, zone, nowMs)}"
 }
 
 /** A settled alert has no paid amount until its payment row is resolved. */
@@ -565,7 +565,7 @@ internal fun billAlertAmountText(
     }
 }
 
-private fun formatBillAlertTimestamp(alert: HomeBillAlert, zone: ZoneId): String {
+private fun formatBillAlertTimestamp(alert: HomeBillAlert, zone: ZoneId, nowMs: Long): String {
     val effectiveDateMs = if (alert.dateMs > 0L) alert.dateMs else alert.smsTimeMs
     val showClock = alert.smsTimeMs > 0L &&
         Instant.ofEpochMilli(effectiveDateMs).atZone(zone).toLocalDate() ==
@@ -573,6 +573,7 @@ private fun formatBillAlertTimestamp(alert: HomeBillAlert, zone: ZoneId): String
     return formatDisplayTimestamp(
         dateMs = effectiveDateMs,
         smsTimeMs = if (showClock) alert.smsTimeMs else 0L,
+        nowMs = nowMs,
         zone = zone,
     )
 }

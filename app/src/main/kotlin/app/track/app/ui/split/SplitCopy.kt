@@ -414,8 +414,7 @@ internal fun splitDaySections(
 internal fun splitDayLabel(day: LocalDate, today: LocalDate): String = when {
     day == today -> "Today"
     day == today.minusDays(1) -> "Yesterday"
-    day.year == today.year -> formatShortDayMonth(day)
-    else -> formatShortDayMonth(day)
+    else -> formatShortDayMonth(day, today)
 }
 
 /** "You're owed" above the big amount on a group page; null when there is nothing to settle. */

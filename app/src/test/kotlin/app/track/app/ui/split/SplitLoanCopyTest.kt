@@ -25,7 +25,7 @@ import kotlin.test.assertTrue
 class SplitLoanCopyTest {
 
     private val utc = ZoneId.of("UTC")
-    private val dateMs = Instant.parse("2026-12-19T12:00:00Z").toEpochMilli()
+    private val dateMs = Instant.parse("${java.time.LocalDate.now().year}-12-19T12:00:00Z").toEpochMilli()
 
     private fun member(id: String, name: String, isMe: Boolean = false) = SplitMemberEntity(
         id = id,
